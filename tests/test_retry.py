@@ -6,6 +6,7 @@ import requests
 from requests.adapters import HTTPAdapter
 
 from src.app.common.api import Pan123
+from src.app.common.const import API_BASE_URL
 
 
 def _make_mock_response(status_code=200, json_data=None):
@@ -40,32 +41,32 @@ class TestSessionRetryConfig:
 
     def test_session_has_retry_adapter(self):
         p = self._create_pan_with_config()
-        adapter = p.session.get_adapter("https://www.123pan.com")
+        adapter = p.session.get_adapter(API_BASE_URL)
         assert isinstance(adapter, HTTPAdapter)
         assert adapter.max_retries.total == 3
 
     def test_session_retry_config_custom(self):
         """urllib3 Retry 固定为 3，不受 retryMaxAttempts 影响"""
         p = self._create_pan_with_config(retry_max=5, backoff=1.0)
-        adapter = p.session.get_adapter("https://www.123pan.com")
+        adapter = p.session.get_adapter(API_BASE_URL)
         assert adapter.max_retries.total == 3
 
     def test_session_retry_zero_clamped_to_one(self):
         """urllib3 Retry 固定为 3，不受 retryMaxAttempts 影响"""
         p = self._create_pan_with_config(retry_max=0)
-        adapter = p.session.get_adapter("https://www.123pan.com")
+        adapter = p.session.get_adapter(API_BASE_URL)
         assert adapter.max_retries.total == 3
 
     def test_session_retry_status_forcelist(self):
         """5xx 触发重试"""
         p = self._create_pan_with_config()
-        adapter = p.session.get_adapter("https://www.123pan.com")
+        adapter = p.session.get_adapter(API_BASE_URL)
         forcelist = adapter.max_retries.status_forcelist
         assert set(forcelist) == {500, 502, 504}
 
     def test_session_retry_allowed_methods(self):
         p = self._create_pan_with_config()
-        adapter = p.session.get_adapter("https://www.123pan.com")
+        adapter = p.session.get_adapter(API_BASE_URL)
         methods = adapter.max_retries.allowed_methods
         for m in ("GET", "PUT", "HEAD"):
             assert m in methods
@@ -74,7 +75,7 @@ class TestSessionRetryConfig:
 
     def test_session_retry_raise_on_status_false(self):
         p = self._create_pan_with_config()
-        adapter = p.session.get_adapter("https://www.123pan.com")
+        adapter = p.session.get_adapter(API_BASE_URL)
         assert adapter.max_retries.raise_on_status is False
 
     def test_both_http_https_mounted(self):

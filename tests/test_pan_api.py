@@ -17,6 +17,7 @@ from src.app.common.api import (
     _PrefetchResultSlot, _calculate_file_md5, _parse_json_response,
     _reset_transient_failure_count, format_file_size,
 )
+from src.app.common.const import API_BASE_URL
 from src.app.view.transfer_interface import UploadThread
 
 
@@ -810,8 +811,8 @@ class TestUploadFileStream:
         assert result == "复用上传成功"
         urls = [call.args[1] for call in mock_api.call_args_list]
         assert urls == [
-            "https://www.123pan.com/b/api/file/s3_list_upload_parts",
-            "https://www.123pan.com/b/api/file/upload_request",
+            f"{API_BASE_URL}/b/api/file/s3_list_upload_parts",
+            f"{API_BASE_URL}/b/api/file/upload_request",
         ]
 
     def test_resume_with_changed_local_file_starts_new_upload(self, pan, tmp_path):
@@ -930,8 +931,8 @@ class TestUploadFileStream:
         assert result == "复用上传成功"
         urls = [call.args[1] for call in mock_api.call_args_list]
         assert urls == [
-            "https://www.123pan.com/b/api/file/s3_list_upload_parts",
-            "https://www.123pan.com/b/api/file/upload_request",
+            f"{API_BASE_URL}/b/api/file/s3_list_upload_parts",
+            f"{API_BASE_URL}/b/api/file/upload_request",
         ]
 
     def test_rate_limit_error_when_fetching_presigned_url_requeues_part(self, pan, tmp_path):
@@ -2411,9 +2412,9 @@ class TestUploadZeroByte:
         assert emitted == ["校验中", "上传中"]
         urls = [c.args[1] for c in mock_api.call_args_list]
         assert urls == [
-            "https://www.123pan.com/b/api/file/upload_request",
-            "https://www.123pan.com/b/api/file/s3_complete_multipart_upload",
-            "https://www.123pan.com/b/api/file/upload_complete",
+            f"{API_BASE_URL}/b/api/file/upload_request",
+            f"{API_BASE_URL}/b/api/file/s3_complete_multipart_upload",
+            f"{API_BASE_URL}/b/api/file/upload_complete",
         ]
 
     def test_zero_byte_complete_retries_exhausted(self, pan, tmp_path):

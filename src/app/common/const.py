@@ -31,6 +31,13 @@ BUILD_TIME = _BUILD_TIME
 # 云盘最大容量（字节）默认 10TB
 MAX_STORAGE_CAPACITY = 10 * 1024 * 1024 * 1024 * 1024  # 10TB
 
+# 123云盘 API 域名（2026-09 起网页端 API 已从 www.123pan.com 迁出，
+# www.123pan.com 现为官网，不再提供 API；api.123pan.cn 亦可用，
+# 与网页端当前生产配置一致使用 api.123278.com）
+API_BASE_URL = "https://api.123278.com"
+# 扫码登录独立域名（路径结构 /api/user/qr-code/* 与其他 API 不同）
+QR_LOGIN_BASE_URL = "https://login.123pan.com"
+
 # 设备类型列表
 all_device_type = [
     "MI-ONE PLUS", "MI-ONE C1", "MI-ONE", "2012051", "2012053", "2012052", "2012061", "2012062", "2013012",
