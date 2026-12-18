@@ -643,19 +643,11 @@ class TestQRLoginVerifyTask:
 
     def test_wx_platform_without_token_reports_unsupported(self):
         pan_temp = MagicMock()
-        pan_temp.qr_wx_code.return_value = "wxcode"
         task = _QRLoginVerifyTask("", 4, pan_temp, "u3")
         success, errors = self._run_task(task)
-        pan_temp.qr_wx_code.assert_called_once_with("u3")
+        pan_temp.qr_wx_code.assert_not_called()
         assert success == []
         assert errors == ["微信登录暂不支持，请使用 123云盘 App 扫码"]
-
-    def test_wx_platform_error_propagates(self):
-        pan_temp = MagicMock()
-        pan_temp.qr_wx_code.side_effect = Exception("wx fail")
-        task = _QRLoginVerifyTask("", 4, pan_temp, "u3")
-        _, errors = self._run_task(task)
-        assert errors == ["wx fail"]
 
     def test_missing_token_reports_error(self):
         task = _QRLoginVerifyTask("", 0, MagicMock(), "u4")
@@ -711,7 +703,7 @@ class TestQRFlowGeneration:
             fake_qr_pool.run_pending()
         assert qr_page._uni_id == "u1"
         assert qr_page._pan_temp is pan_mock
-        assert qr_page.status_label.text() == "请使用微信或 123云盘 App 扫码"
+        assert qr_page.status_label.text() == "请使用 123云盘 App 扫码"
         assert qr_page.poll_timer.isActive()
         assert qr_page.expiry_timer.isActive()
         assert not qr_page.qr_label.pixmap().isNull()
@@ -726,7 +718,7 @@ class TestQRFlowGeneration:
 
     def test_generate_error_stale_flow_ignored(self, qr_page):
         qr_page._on_qr_generate_error(qr_page._qr_flow_id + 1, "x")
-        assert qr_page.status_label.text() == "请使用微信扫一扫"
+        assert qr_page.status_label.text() == "请使用 123云盘 App 扫码"
         assert qr_page.overlay.isHidden()
 
 
@@ -736,10 +728,10 @@ class TestQRPollStates:
     @pytest.mark.parametrize(
         ("status", "expected_text", "expect_overlay"),
         [
-            (0, "请使用微信扫一扫", False),  # 等待扫码：状态不变
+            (0, "请使用 123云盘 App 扫码", False),  # 等待扫码：状态不变
             (1, "扫码成功，请在手机上确认", True),
             (2, "登录已取消", True),
-            (-1, "请使用微信扫一扫", False),  # 未知状态：仅记录日志
+            (-1, "请使用 123云盘 App 扫码", False),  # 未知状态：仅记录日志
         ],
     )
     def test_poll_result_status_transitions(
@@ -827,7 +819,7 @@ class TestQRPollStates:
         qr_page._pan_temp = pan_temp
         qr_page._on_poll_result(qr_page._qr_flow_id + 1, {"loginStatus": 1})
         pan_temp.close.assert_not_called()
-        assert qr_page.status_label.text() == "请使用微信扫一扫"
+        assert qr_page.status_label.text() == "请使用 123云盘 App 扫码"
         assert qr_page.overlay.isHidden()
 
 
@@ -896,4 +888,4 @@ class TestQRExpiryAndOverlay:
 
     def test_login_verify_error_stale_flow_ignored(self, qr_page):
         qr_page._on_login_verify_error(qr_page._qr_flow_id + 1, "服务器 500")
-        assert qr_page.status_label.text() == "请使用微信扫一扫"
+        assert qr_page.status_label.text() == "请使用 123云盘 App 扫码"

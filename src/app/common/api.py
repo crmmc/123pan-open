@@ -21,7 +21,7 @@ from .concurrency import (
     RATE_LIMIT_CODES, MAX_RATE_LIMITS, RATE_LIMIT_BACKOFF,
     PROGRESS_INTERVAL, slow_start_scheduler, _ProgressAggregator,
 )
-from .const import all_device_type, all_os_versions
+from .const import API_BASE_URL, all_device_type, all_os_versions
 from .log import get_logger
 from .filename_utils import sanitize_filename
 
@@ -329,7 +329,7 @@ class Pan123:
         }
         list_res = self._api_request(
             self.session.post,
-            "https://www.123pan.com/b/api/file/s3_list_upload_parts",
+            f"{API_BASE_URL}/api/file/s3_list_upload_parts",
             headers=headers,
             data=json.dumps(list_data),
             timeout=30,
@@ -381,7 +381,7 @@ class Pan123:
         """
         data = {"type": 1, "passport": self.user_name, "password": self.password}
         login_res = self.session.post(
-            "https://www.123pan.com/b/api/user/sign_in",
+            f"{API_BASE_URL}/api/user/sign_in",
             headers=self.header_logined,
             data=json.dumps(data),
             timeout=(5, 15),
@@ -491,7 +491,7 @@ class Pan123:
         total = -1
         times = 0
         while (length_now < total or total == -1) and (times < get_pages or all):
-            base_url = "https://www.123pan.com/b/api/file/list/new"
+            base_url = f"{API_BASE_URL}/api/file/list/new"
             params = {
                 "driveId": 0,
                 "limit": limit,
@@ -549,11 +549,11 @@ class Pan123:
         type_detail = file_detail.get("Type", 0)
 
         if type_detail == 1:
-            down_request_url = "https://www.123pan.com/a/api/file/batch_download_info"
+            down_request_url = f"{API_BASE_URL}/api/file/batch_download_info"
             down_request_data: dict[str, object] = {"fileIdList": [{"fileId": int(file_detail.get("FileId", 0))}]}
 
         else:
-            down_request_url = "https://www.123pan.com/a/api/file/download_info"
+            down_request_url = f"{API_BASE_URL}/api/file/download_info"
             down_request_data = {
                 "driveId": 0,
                 "etag": file_detail.get("Etag", ""),
@@ -611,7 +611,7 @@ class Pan123:
         }
         delete_res = self._api_request(
             self.session.post,
-            "https://www.123pan.com/a/api/file/trash",
+            f"{API_BASE_URL}/api/file/trash",
             data=json.dumps(data_delete),
             headers=self.header_logined,
             timeout=10,
@@ -630,7 +630,7 @@ class Pan123:
         data = {"driveId": 0, "fileId": file_id, "fileName": new_name}
         rename_res = self._api_request(
             self.session.post,
-            "https://www.123pan.com/a/api/file/rename",
+            f"{API_BASE_URL}/api/file/rename",
             data=json.dumps(data),
             headers=self.header_logined,
             timeout=10,
@@ -653,7 +653,7 @@ class Pan123:
         }
         move_res = self._api_request(
             self.session.post,
-            "https://www.123pan.com/b/api/file/mod_pid",
+            f"{API_BASE_URL}/api/file/mod_pid",
             data=json.dumps(data),
             headers=self.header_logined,
             timeout=10,
@@ -672,7 +672,7 @@ class Pan123:
         """获取用户信息（已用空间、总容量、VIP 等）"""
         res = self._api_request(
             self.session.get,
-            "https://api.123pan.cn/b/api/user/info",
+            f"{API_BASE_URL}/api/user/info",
             headers=self.header_logined,
             timeout=10,
         )
@@ -694,7 +694,7 @@ class Pan123:
         }
         res = self._raw_request(
             self.session.get,
-            "https://login.123pan.com/api/user/qr-code/generate",
+            f"{API_BASE_URL}/api/user/qr-code/generate",
             headers=headers,
             timeout=10,
         )
@@ -724,7 +724,7 @@ class Pan123:
         }
         res = self._raw_request(
             self.session.get,
-            "https://login.123pan.com/api/user/qr-code/result",
+            f"{API_BASE_URL}/api/user/qr-code/result",
             headers=headers,
             params={"uniID": uni_id},
             timeout=10,
@@ -761,7 +761,7 @@ class Pan123:
         }
         res = self._raw_request(
             self.session.post,
-            "https://login.123pan.com/api/user/qr-code/wx_code",
+            f"{API_BASE_URL}/api/user/qr-code/wx_code",
             headers=headers,
             json={"uniID": uni_id},
             timeout=10,
@@ -781,7 +781,7 @@ class Pan123:
         data = {"file_ids": file_ids}
         res = self._api_request(
             self.session.post,
-            "https://www.123pan.com/b/api/restful/goapi/v1/file/details",
+            f"{API_BASE_URL}/api/restful/goapi/v1/file/details",
             data=json.dumps(data),
             headers=self.header_logined,
             timeout=10,
@@ -810,7 +810,7 @@ class Pan123:
         }
         share_res = self._api_request(
             self.session.post,
-            "https://www.123pan.com/a/api/share/create",
+            f"{API_BASE_URL}/api/share/create",
             headers=self.header_logined,
             data=json.dumps(data),
             timeout=10,
@@ -870,7 +870,7 @@ class Pan123:
 
     def _create_directory(self, parent_id, dirname):
         """在指定父目录下创建文件夹。"""
-        url = "https://www.123pan.com/a/api/file/upload_request"
+        url = f"{API_BASE_URL}/api/file/upload_request"
         data_mk = {
             "driveId": 0,
             "etag": "",
@@ -1201,7 +1201,7 @@ class Pan123:
                 "type": 0,
                 "duplicate": 0,
             }
-            url = "https://www.123pan.com/b/api/file/upload_request"
+            url = f"{API_BASE_URL}/api/file/upload_request"
             logger.debug("[T-%s] upload_request 发送, etag=%s", tid, readable_hash)
             res = self._api_request(
                 self.session.post,
@@ -1267,7 +1267,7 @@ class Pan123:
             }
             complete_res = self._api_request(
                 self.session.post,
-                "https://www.123pan.com/b/api/file/s3_complete_multipart_upload",
+                f"{API_BASE_URL}/api/file/s3_complete_multipart_upload",
                 headers=headers,
                 data=json.dumps(comp_data),
                 timeout=30,
@@ -1283,7 +1283,7 @@ class Pan123:
                     time.sleep(min(2 ** _attempt, 8))
                 close_res = self._api_request(
                     self.session.post,
-                    "https://www.123pan.com/b/api/file/upload_complete",
+                    f"{API_BASE_URL}/api/file/upload_complete",
                     headers=headers,
                     data=json.dumps(close_data),
                     timeout=30,
@@ -1306,7 +1306,7 @@ class Pan123:
         }
         init_res = self._api_request(
             self.session.post,
-            "https://www.123pan.com/b/api/file/s3_list_upload_parts",
+            f"{API_BASE_URL}/api/file/s3_list_upload_parts",
             headers=headers,
             data=json.dumps(init_data),
             timeout=30,
@@ -1380,7 +1380,7 @@ class Pan123:
             }
             url_res = self._api_request(
                 self.session.post,
-                "https://www.123pan.com/b/api/file/s3_repare_upload_parts_batch",
+                f"{API_BASE_URL}/api/file/s3_repare_upload_parts_batch",
                 headers=headers, data=json.dumps(url_data), timeout=30,
             )
             url_json = _parse_json_response(url_res)
@@ -1697,7 +1697,7 @@ class Pan123:
                 }
                 self._api_request(
                     self.session.post,
-                    "https://www.123pan.com/b/api/file/s3_abort_multipart_upload",
+                    f"{API_BASE_URL}/api/file/s3_abort_multipart_upload",
                     headers=headers,
                     data=json.dumps(abort_data),
                     timeout=10,
@@ -1734,7 +1734,7 @@ class Pan123:
 
         complete_res = self._api_request(
             self.session.post,
-            "https://www.123pan.com/b/api/file/s3_complete_multipart_upload",
+            f"{API_BASE_URL}/api/file/s3_complete_multipart_upload",
             headers=headers,
             data=json.dumps(uploaded_comp_data),
             timeout=30,
@@ -1753,7 +1753,7 @@ class Pan123:
                 time.sleep(min(2 ** attempt, 8))
             close_res = self._api_request(
                 self.session.post,
-                "https://www.123pan.com/b/api/file/upload_complete",
+                f"{API_BASE_URL}/api/file/upload_complete",
                 headers=headers,
                 data=json.dumps(close_up_session_data),
                 timeout=30,

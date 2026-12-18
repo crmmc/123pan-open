@@ -76,14 +76,8 @@ class _QRLoginVerifyTask(QRunnable):
 
     def run(self):
         if self._scan_platform == 4 and not self._token:
-            try:
-                wx_code = self._pan_temp.qr_wx_code(self._uni_id)
-                logger.info("微信扫码登录获取 wxCode 成功")
-                self.signals.error.emit("微信登录暂不支持，请使用 123云盘 App 扫码")
-                return
-            except Exception as e:
-                self.signals.error.emit(str(e))
-                return
+            self.signals.error.emit("微信登录暂不支持，请使用 123云盘 App 扫码")
+            return
 
         if not self._token:
             self.signals.error.emit("登录失败：未获取到凭证")
@@ -147,7 +141,7 @@ class QRLoginPage(QWidget):
         layout.addSpacing(8)
 
         # 状态文字
-        self.status_label = QLabel("请使用微信扫一扫")
+        self.status_label = QLabel("请使用 123云盘 App 扫码")
         self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.status_label.setStyleSheet("QLabel { font-size: 14px; }")
         layout.addWidget(self.status_label)
@@ -220,7 +214,7 @@ class QRLoginPage(QWidget):
             )
         )
 
-        self.status_label.setText("请使用微信或 123云盘 App 扫码")
+        self.status_label.setText("请使用 123云盘 App 扫码")
         self._consecutive_errors = 0
         self.poll_timer.start()
         self.expiry_timer.start(60000)
