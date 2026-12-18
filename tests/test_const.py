@@ -25,3 +25,8 @@ def test_detect_version_empty_git_output_falls_back_to_dev(monkeypatch):
 
     with patch("subprocess.check_output", return_value=b""):
         assert const_module._detect_version() == "dev"
+
+
+def test_api_base_url_matches_official_android_config():
+    """API 基址与官方 Android 3.3.9 下发配置一致。"""
+    assert const_module.API_BASE_URL == "https://api.123278.com"

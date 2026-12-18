@@ -86,7 +86,7 @@ def pan():
             "platform": "android",
             "devicetype": p.devicetype,
             "devicename": "Xiaomi",
-            "host": "www.123pan.com",
+            "host": "api.123278.com",
             "app-version": "61",
             "x-app-version": "2.4.0",
         }
@@ -599,6 +599,14 @@ class TestCreateDirectory:
         assert result == "dir_id_123"
         mock_sleep.assert_not_called()
 
+    def test_create_directory_targets_api_upload_request_endpoint(self, pan):
+        """建目录走 /api/file/upload_request（旧 /a/ 前缀在新域名返回 405）。"""
+        response = _mock_response(200, {"code": 0, "data": {"Info": {"FileId": 1}}})
+        with patch.object(pan, "_api_request", return_value=response) as mock_api:
+            pan._create_directory(0, "docs")
+
+        assert mock_api.call_args.args[1] == "https://api.123278.com/api/file/upload_request"
+
     def test_api_error_raises(self, pan):
         with patch.object(
             pan,
@@ -810,8 +818,8 @@ class TestUploadFileStream:
         assert result == "复用上传成功"
         urls = [call.args[1] for call in mock_api.call_args_list]
         assert urls == [
-            "https://www.123pan.com/b/api/file/s3_list_upload_parts",
-            "https://www.123pan.com/b/api/file/upload_request",
+            "https://api.123278.com/api/file/s3_list_upload_parts",
+            "https://api.123278.com/api/file/upload_request",
         ]
 
     def test_resume_with_changed_local_file_starts_new_upload(self, pan, tmp_path):
@@ -930,8 +938,8 @@ class TestUploadFileStream:
         assert result == "复用上传成功"
         urls = [call.args[1] for call in mock_api.call_args_list]
         assert urls == [
-            "https://www.123pan.com/b/api/file/s3_list_upload_parts",
-            "https://www.123pan.com/b/api/file/upload_request",
+            "https://api.123278.com/api/file/s3_list_upload_parts",
+            "https://api.123278.com/api/file/upload_request",
         ]
 
     def test_rate_limit_error_when_fetching_presigned_url_requeues_part(self, pan, tmp_path):
@@ -2411,9 +2419,9 @@ class TestUploadZeroByte:
         assert emitted == ["校验中", "上传中"]
         urls = [c.args[1] for c in mock_api.call_args_list]
         assert urls == [
-            "https://www.123pan.com/b/api/file/upload_request",
-            "https://www.123pan.com/b/api/file/s3_complete_multipart_upload",
-            "https://www.123pan.com/b/api/file/upload_complete",
+            "https://api.123278.com/api/file/upload_request",
+            "https://api.123278.com/api/file/s3_complete_multipart_upload",
+            "https://api.123278.com/api/file/upload_complete",
         ]
 
     def test_zero_byte_complete_retries_exhausted(self, pan, tmp_path):

@@ -31,6 +31,10 @@ BUILD_TIME = _BUILD_TIME
 # 云盘最大容量（字节）默认 10TB
 MAX_STORAGE_CAPACITY = 10 * 1024 * 1024 * 1024 * 1024  # 10TB
 
+# 123云盘 API 基址（www.123pan.com 已不再提供 API）。域名与 /api/ 前缀取自
+# 官方 Android 3.3.9 下发配置（getconfig platform=android&version=3251）
+API_BASE_URL = "https://api.123278.com"
+
 # 设备类型列表
 all_device_type = [
     "MI-ONE PLUS", "MI-ONE C1", "MI-ONE", "2012051", "2012053", "2012052", "2012061", "2012062", "2013012",
